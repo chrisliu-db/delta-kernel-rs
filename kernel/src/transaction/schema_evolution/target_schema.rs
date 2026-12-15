@@ -411,7 +411,7 @@ fn validate_updated_field(
             // A map whose key and value both change has two `TypeChanged` entries. One check
             // covers the whole field.
             FieldChangeType::TypeChanged
-                if type_changes.contains_key(&column_mapping_id(&update.after)?) => {}
+                if type_changes.contains_key(&update.after.required_column_mapping_id()?) => {}
             FieldChangeType::TypeChanged => {
                 let entries = validate_type_change(context, update)?;
                 if !entries.is_empty() {
