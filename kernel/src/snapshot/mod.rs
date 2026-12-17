@@ -104,6 +104,10 @@ mod tracing_tests;
 #[doc(hidden)]
 pub use builder::{FromSnapshot, FromTableRoot};
 pub use builder::{IncrementalReplay, IncrementalSnapshotBuilder, SnapshotBuilder};
+#[cfg(feature = "declarative-plans")]
+pub use data_files_to_delete::{
+    DataFilesToDeleteMode, DataFilesToDeleteOptions, DataFilesToDeletePlan,
+};
 #[allow(unused_imports)]
 #[internal_api]
 pub(crate) use hint::{PublicationWatermark, SnapshotHint, SnapshotHintFreshness};

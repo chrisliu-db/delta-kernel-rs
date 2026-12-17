@@ -100,14 +100,17 @@ pub mod snapshot;
 /// Preserves the `snapshot_hint` import path for Rust callers.
 #[doc(hidden)]
 pub use snapshot::hint as snapshot_hint;
-#[cfg(feature = "declarative-plans")]
-pub use snapshot::snapshot_reachable_data_files_plan;
 pub use snapshot::{
     ExclusiveSnapshotBuilder, FfiIncrementalReplay, FfiSnapshotBuilder, free_snapshot_builder,
     get_snapshot_builder, get_snapshot_builder_from, snapshot_builder_build,
     snapshot_builder_with_correlation_id, snapshot_builder_with_incremental_crc_replay,
     snapshot_builder_with_log_tail, snapshot_builder_with_max_catalog_version,
     snapshot_builder_with_version,
+};
+#[cfg(feature = "declarative-plans")]
+pub use snapshot::{
+    FfiDataFilesToDeleteMode, FfiDataFilesToDeletePlan, snapshot_data_files_to_delete_plan,
+    snapshot_reachable_data_files_plan,
 };
 
 #[cfg(test)]

@@ -103,6 +103,14 @@ In-Commit Timestamp is unavailable from retained CRC state. Domain-metadata and 
 FFI reads also use an unscoped reader, preserving the engine's cancellation and timeout behavior.
 The C API signatures do not expose reader state or a cancellation token.
 
+[`snapshot_reachable_data_files_plan`](../src/snapshot/data_files_to_delete.rs) returns serialized
+plan bytes; see its rustdoc for reachability and retention semantics.
+
+[`snapshot_data_files_to_delete_plan`](../src/snapshot/data_files_to_delete.rs) returns the optional
+serialized query, cut version, and cutoff. Pass the retention-safety and directory options
+explicitly. Execute the plan, apply connector-owned protections and delete non-recursively. See its
+rustdoc for requirements. Free each returned owned plan with `free_kernel_bytes`.
+
 Domain-metadata reads live in `ffi/src/domain_metadata.rs`: `get_domain_metadata` /
 `visit_domain_metadata` for user domains, and `visit_clustering_columns`, which reports one
 descriptor per clustering column -- logical name, physical name (what per-file stats are keyed on),
