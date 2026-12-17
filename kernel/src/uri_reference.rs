@@ -61,19 +61,17 @@ pub(crate) fn uri_decode_location(location: &str) -> Option<Cow<'_, str>> {
 
 /// Returns whether two hierarchical URLs have the same scheme and authority.
 #[cfg(feature = "default-engine-base")]
-#[cfg_attr(
-    not(all(feature = "declarative-plans", any(test, feature = "test-utils"))),
-    allow(dead_code)
-)]
 pub(crate) fn same_url_authority(left: &Url, right: &Url) -> bool {
     same_authority_components(left, right) && left.scheme() == right.scheme()
 }
 
+/// Returns whether hierarchical URLs have equal authorities but different schemes.
 #[cfg(feature = "default-engine-base")]
-#[cfg_attr(
-    not(all(feature = "declarative-plans", any(test, feature = "test-utils"))),
-    allow(dead_code)
-)]
+pub(crate) fn same_authority_except_scheme(left: &Url, right: &Url) -> bool {
+    same_authority_components(left, right) && left.scheme() != right.scheme()
+}
+
+#[cfg(feature = "default-engine-base")]
 fn same_authority_components(left: &Url, right: &Url) -> bool {
     let same_host = match (left.host_str(), right.host_str()) {
         (Some(left), Some(right)) => left.eq_ignore_ascii_case(right),
@@ -139,23 +137,31 @@ mod tests {
 
     #[cfg(feature = "default-engine-base")]
     #[rstest]
-    #[case::host_case("S3://Bucket/table/", "s3://bucket/table/x", true)]
-    #[case::scheme("s3://bucket/table/", "s3a://bucket/table/x", false)]
+    #[case::host_case("S3://Bucket/table/", "s3://bucket/table/x", true, false)]
+    #[case::scheme("s3://bucket/table/", "s3a://bucket/table/x", false, true)]
     #[case::container(
         "abfss://c1@acct.dfs.core.windows.net/table/",
         "abfss://c2@acct.dfs.core.windows.net/table/x",
+        false,
         false
     )]
     #[case::different_scheme_and_container(
         "abfss://c1@acct.dfs.core.windows.net/table/",
         "abfs://c2@acct.dfs.core.windows.net/table/x",
+        false,
         false
     )]
-    #[case::different_host("s3://bucket/table/", "s3a://other/table/x", false)]
-    fn url_authority_comparison(#[case] left: &str, #[case] right: &str, #[case] same: bool) {
+    #[case::different_host("s3://bucket/table/", "s3a://other/table/x", false, false)]
+    fn url_authority_comparison(
+        #[case] left: &str,
+        #[case] right: &str,
+        #[case] same: bool,
+        #[case] alias: bool,
+    ) {
         let left = Url::parse(left).unwrap();
         let right = Url::parse(right).unwrap();
         assert_eq!(same_url_authority(&left, &right), same);
+        assert_eq!(same_authority_except_scheme(&left, &right), alias);
     }
 
     #[rstest]
