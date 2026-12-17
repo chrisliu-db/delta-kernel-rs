@@ -93,6 +93,8 @@ mod builder;
 mod cancellation_tests;
 #[cfg(test)]
 mod crc_write_tests;
+#[cfg(feature = "declarative-plans")]
+mod data_files_to_delete;
 mod hint;
 mod incremental;
 mod reader;
